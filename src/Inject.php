@@ -99,6 +99,10 @@ final class Inject
 		here. Asked once per placeholder. The slots come back in fill order: the placeholder its
 		first unit went into first.
 
+		A placeholder with spots (`$hasSpots`) ends the search: the unit is left to the tag. `$htmlId`
+		is then only one of its places, and maybe not one of this page's. Nor may the unit go on to
+		its next placeholder: the tag, which knows the page, may well show it in this one.
+
 		@param Unit[] $units
 		@param callable(Placeholder): (object|string) $resolve
 		@return array{filled: array<int, array{placeholder: Placeholder, target: object, units: Unit[]}>, skipped: array<int, array{actionId: int, reason: string}>}
@@ -112,7 +116,11 @@ final class Inject
 		{	$reason = $unit->placeholders ? '' : 'no placeholder: a popup or overlay, which needs the browser tag';
 			$into = null;
 			foreach ($unit->placeholders as $placeholder)
-			{	if (!array_key_exists($placeholder->id, $resolved))
+			{	if ($placeholder->hasSpots)
+				{	$reason = "placeholder $placeholder->id shows in different places on different pages, which needs the browser tag";
+					break;
+				}
+				if (!array_key_exists($placeholder->id, $resolved))
 				{	$resolved[$placeholder->id] = $resolve($placeholder);
 				}
 				$target = $resolved[$placeholder->id];
@@ -309,6 +317,14 @@ final class Inject
 			// The tag's own fallback when html_change is empty; the panel always saves 'div'.
 			$addElem === '' ? 'font' : $addElem,
 		];
+	}
+
+	/**	Does `html_change` limit the placeholder to some pages (`pages`), or give it other elements on
+		other pages (`spots`)? Only the panel's JSON form can: a JS literal is older than both.
+	 **/
+	public static function htmlChangeHasSpots(string $text): bool
+	{	$change = json_decode($text, true);
+		return is_array($change) and (is_array($change['pages'] ?? null) && $change['pages'] or is_array($change['spots'] ?? null) && $change['spots']);
 	}
 
 	/**	@return array{start: int, end: int, text: string} **/

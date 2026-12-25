@@ -24,6 +24,7 @@ class InjectTest extends TestCase
 			$extra['addElem'] ?? 'font',
 			$extra['styleEmpty'] ?? '',
 			$extra['styleOccupied'] ?? '',
+			$extra['hasSpots'] ?? false,
 		);
 	}
 
@@ -59,6 +60,23 @@ class InjectTest extends TestCase
 		// As the panel saves it.
 		$this->assertSame(['after', 'div'], Inject::parseHtmlChange('{"ae_where":"after","add_elem":"div"}'));
 		$this->assertSame(['replace', 'font'], Inject::parseHtmlChange('{"ae_where": "replace"}'));
+	}
+
+	public function testAPlaceholderWithPagesOrSpotsIsLeftToTheTag()
+	{	$spots = self::placeholder(10, '#hero', ['hasSpots' => true]);
+		$reason = 'placeholder 10 shows in different places on different pages, which needs the browser tag';
+		['html' => $html, 'report' => $report] = self::fill(self::PAGE, [self::unit(1, '<i>A</i>', [$spots, self::placeholder(11, 'slot')])]);
+		$this->assertSame(self::PAGE, $html);
+		$this->assertSame(['injected' => [], 'skipped' => [['actionId' => 1, 'reason' => $reason]]], $report);
+		// A plain one before it is still filled: the tag tries it first too.
+		['report' => $report] = self::fill(self::PAGE, [self::unit(1, '<i>A</i>', [self::placeholder(11, 'slot'), $spots])]);
+		$this->assertSame(['injected' => [['actionId' => 1, 'placeholderId' => 11]], 'skipped' => []], $report);
+		$row = ['id' => 10, 'html_id' => '#hero'];
+		$this->assertTrue(Placeholder::fromRow($row + ['html_change' => '{"ae_where":"after","add_elem":"div","pages":["*/product/*"]}'])->hasSpots);
+		$this->assertTrue(Placeholder::fromRow($row + ['html_change' => '{"ae_where":"after","spots":[{"pages":["group:7"],"html_id":"#b","ae_where":"after"}]}'])->hasSpots);
+		foreach (['', "{ae_where:'after', add_elem:'div'}", '{"ae_where":"after","add_elem":"div"}', '{"pages":[],"spots":[]}', '{"spots":"x"}', 'null', '[1]'] as $plain)
+		{	$this->assertFalse(Placeholder::fromRow($row + ['html_change' => $plain])->hasSpots, $plain);
+		}
 	}
 
 	public function testAnImageIsAlwaysReplacedUnlessBeforeOrAfter()

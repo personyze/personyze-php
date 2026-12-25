@@ -64,8 +64,9 @@ but nothing takes it.
 Without the tag, some actions cannot be rendered on a server and are **skipped, never
 approximated**: templates (`$class` elements, `ontplready`, client-side `${...}` substitution —
 recommendation widgets are like this), actions with no placeholder (popups, overlays),
-placeholders written in the tag's own selector extensions or picked visually, and form fields or
-table rows as placeholders. Pass `on_inject` to see what went where and why the rest did not:
+placeholders written in the tag's own selector extensions or picked visually, placeholders limited
+to some pages or with a different place on different pages, and form fields or table rows as
+placeholders. Pass `on_inject` to see what went where and why the rest did not:
 
 ```php
 'on_inject' => function (array $report)

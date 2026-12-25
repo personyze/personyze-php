@@ -16,12 +16,17 @@ final class Placeholder
 		public string $addElem = 'font',
 		public string $styleEmpty = '',
 		public string $styleOccupied = '',
+		/**	It shows on some pages only, or at a different element on different pages. Which of them
+			is this page's, only the browser tag decides - see `Inject::allocate()`.
+		 **/
+		public bool $hasSpots = false,
 	)
 	{
 	}
 
 	public static function fromRow(array $row): self
-	{	[$where, $addElem] = Inject::parseHtmlChange((string)($row['html_change'] ?? ''));
+	{	$htmlChange = (string)($row['html_change'] ?? '');
+		[$where, $addElem] = Inject::parseHtmlChange($htmlChange);
 		return new self
 		(	(int)($row['id'] ?? 0),
 			(string)($row['name'] ?? ''),
@@ -31,6 +36,7 @@ final class Placeholder
 			$addElem,
 			trim((string)($row['style_override_empty'] ?? '')),
 			trim((string)($row['style_override_occupied'] ?? '')),
+			Inject::htmlChangeHasSpots($htmlChange),
 		);
 	}
 }

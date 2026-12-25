@@ -41,7 +41,7 @@ use Throwable;
 	  raise_config_errors  Let 400/401 out of `decide()` and friends. Default true.
  **/
 class Client
-{	const VERSION = '1.2.0';
+{	const VERSION = '1.2.1';
 
 	/**	The version of `/rest/tracker-v1` this speaks: Personyze's visitor id as text beside your own
 		id (`pz_visitor_id`, `user_id`), answered with the visitor and the width to mint at (SPEC 1).
